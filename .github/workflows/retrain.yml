@@ -1,0 +1,61 @@
+name: Auto-Retrain on Drift
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force_retrain:
+        description: 'Force retraining even without drift'
+        type: boolean
+        default: false
+
+jobs:
+  detect-drift:
+    runs-on: ubuntu-latest
+    outputs:
+      drift_detected: ${{ steps.drift.outputs.detected }}
+      drift_severity: ${{ steps.drift.outputs.severity }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install poetry && poetry install
+      - name: Detect drift
+        id: drift
+        run: |
+          python scripts/detect_drift.py --output drift_result.json
+          echo "detected=$(jq -r .triggered drift_result.json)" >> $GITHUB_OUTPUT
+          echo "severity=$(jq -r .severity drift_result.json)" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: data/drift_reports/
+
+  retrain:
+    needs: detect-drift
+    if: needs.detect-drift.outputs.drift_detected == 'true' || github.event.inputs.force_retrain == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install poetry && poetry install
+      - name: Retrain model
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          python scripts/train.py --data data/processed/ \
+            --experiment churn-retrain-$(date +%Y%m%d) \
+            --register-as challenger
+      - name: Post summary
+        run: |
+          echo "## Retrain Results" >> $GITHUB_STEP_SUMMARY
+          cat data/retrain_summary.json | python -c "
+          import json,sys
+          d = json.load(sys.stdin)
+          print(f\"| Metric | Value |\n|--------|-------|\")
+          for k,v in d.items():
+              print(f\"| {k} | {v} |\")" >> $GITHUB_STEP_SUMMARY

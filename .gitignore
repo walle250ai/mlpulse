@@ -1,0 +1,23 @@
+# Environment variables - NEVER commit real keys
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Data & models
+data/raw/
+data/processed/
+mlruns/
+models/
+
+# IDE
+.vscode/
+.idea/

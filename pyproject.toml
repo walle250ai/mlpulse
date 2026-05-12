@@ -1,0 +1,41 @@
+[tool.poetry]
+name = "mlpulse"
+version = "0.1.0"
+description = "Production MLOps reference implementation for customer churn prediction"
+authors = ["Your Name <your.email@example.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+scikit-learn = "^1.6"
+lightgbm = "^4.5"
+xgboost = "^2.1"
+pandas = "^2.2"
+numpy = "^2.1"
+mlflow = "^2.18"
+fastapi = "^0.115"
+uvicorn = "^0.32"
+evidently = "^0.4"
+prometheus-client = "^0.21"
+sqlalchemy = "^2.0"
+psycopg2-binary = "^2.9"
+asyncpg = "^0.29"
+pydantic = "^2.10"
+pydantic-settings = "^2.6"
+structlog = "^24.4"
+rich = "^13.9"
+httpx = "^0.28"
+scipy = "^1.14"
+matplotlib = "^3.9"
+seaborn = "^0.13"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+pytest-cov = "^5.0"
+black = "^24.8"
+ruff = "^0.7"
+mypy = "^1.13"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
